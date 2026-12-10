@@ -23,12 +23,12 @@ private fun write(
     println("done.")
 
     val xmlFile = Paths.get(".", "$name.xml")
-    print("Writing $name XML config to $jsonFile ... ")
+    print("Writing $name XML config to $xmlFile ... ")
     XmlConfigAdapter.write(config, xmlFile)
     println("done.")
 
     val yamlFile = Paths.get(".", "$name.yaml")
-    print("Writing $name YAML config to $jsonFile ... ")
+    print("Writing $name YAML config to $yamlFile ... ")
     YamlConfigAdapter.write(config, yamlFile)
     println("done.")
 }

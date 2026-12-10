@@ -6,6 +6,7 @@ import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.util.Locale
 
 class SendEmailTest {
     @Test
@@ -52,6 +53,32 @@ class SendEmailTest {
             normalizeLineEndings(expected),
             normalizeLineEndings(message),
         )
+    }
+
+    @Test
+    fun `it leaves ASCII unchanged when encoding for email`() {
+        assertEquals("<p>Hello, world!</p>", "<p>Hello, world!</p>".encodeForEmail())
+    }
+
+    @Test
+    fun `it encodes non-ASCII characters as decimal references`() {
+        assertEquals("caf&#233;", "café".encodeForEmail())
+    }
+
+    @Test
+    fun `it encodes a supplementary character as a single reference`() {
+        assertEquals("hi &#128512;", "hi 😀".encodeForEmail())
+    }
+
+    @Test
+    fun `it encodes with ASCII digits regardless of the default locale`() {
+        val default = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+            assertEquals("&#233;", "é".encodeForEmail())
+        } finally {
+            Locale.setDefault(default)
+        }
     }
 }
 

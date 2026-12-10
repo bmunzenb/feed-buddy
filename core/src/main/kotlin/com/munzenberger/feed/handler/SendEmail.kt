@@ -12,7 +12,6 @@ import org.apache.velocity.app.Velocity
 import java.io.InputStreamReader
 import java.io.StringWriter
 import java.net.URL
-import java.text.DecimalFormat
 import java.util.Date
 import java.util.Properties
 import java.util.function.Consumer
@@ -112,15 +111,14 @@ class MailItem(
     val source = context.sourceName
 }
 
-private fun String.encodeForEmail(): String {
+// encodes by code point so characters outside the BMP (e.g. emoji) become a single reference
+internal fun String.encodeForEmail(): String {
     val sb = StringBuilder()
-    val df = DecimalFormat("0000")
 
-    forEach { c ->
-        val i = c.code
+    codePoints().forEach { codePoint ->
         when {
-            i >= 0x7F -> sb.append("&#${df.format(i)};")
-            else -> sb.append(c)
+            codePoint >= 0x7F -> sb.append("&#$codePoint;")
+            else -> sb.appendCodePoint(codePoint)
         }
     }
 

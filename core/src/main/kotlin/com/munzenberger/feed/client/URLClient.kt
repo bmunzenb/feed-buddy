@@ -31,13 +31,19 @@ class URLClient(
             )
     }
 
-    fun connect(url: URL): Response =
+    /**
+     * @param accept the value of the `Accept` request header, sent on every request including redirects
+     */
+    fun connect(
+        url: URL,
+        accept: String = "application/xml",
+    ): Response =
         connect(
             url = url,
             requestProperties =
                 mapOf(
                     "User-agent" to userAgent,
-                    "Accept" to "application/xml",
+                    "Accept" to accept,
                 ),
             locations = emptySet(),
         )

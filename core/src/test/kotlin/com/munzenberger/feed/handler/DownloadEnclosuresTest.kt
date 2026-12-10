@@ -114,6 +114,63 @@ class DownloadEnclosuresTest {
     }
 
     @Test
+    fun `it encodes spaces in a url without parameters`() {
+        val uri = "http://www.example.com/foo/my episode.mp3".withQueryParameters(emptyMap())
+
+        assertEquals(URI("http://www.example.com/foo/my%20episode.mp3"), uri)
+    }
+
+    @Test
+    fun `it encodes spaces in a url with parameters`() {
+        val uri = "http://www.example.com/foo/my episode.mp3?a=b c".withQueryParameters(mapOf("token" to "abc123"))
+
+        assertEquals(URI("http://www.example.com/foo/my%20episode.mp3?a=b%20c&token=abc123"), uri)
+    }
+
+    @Test
+    fun `it does not double encode an encoded url`() {
+        val uri = "http://www.example.com/foo/my%20episode.mp3?a=b%26c".toLenientURI()
+
+        assertEquals(URI("http://www.example.com/foo/my%20episode.mp3?a=b%26c"), uri)
+    }
+
+    @Test
+    fun `it encodes only the unencoded characters of a partially encoded url`() {
+        val uri = "http://www.example.com/foo/a%20b c.mp3".toLenientURI()
+
+        assertEquals(URI("http://www.example.com/foo/a%20b%20c.mp3"), uri)
+    }
+
+    @Test
+    fun `it encodes a percent sign that is not an escape`() {
+        val uri = "http://www.example.com/foo/100% pure.mp3".toLenientURI()
+
+        assertEquals(URI("http://www.example.com/foo/100%25%20pure.mp3"), uri)
+    }
+
+    @Test
+    fun `it encodes non-ASCII characters as UTF-8`() {
+        val uri = "http://www.example.com/foo/café 😀.mp3".toLenientURI()
+
+        assertEquals(URI("http://www.example.com/foo/caf%C3%A9%20%F0%9F%98%80.mp3"), uri)
+    }
+
+    @Test
+    fun `it keeps brackets in an IPv6 host`() {
+        val uri = "http://[::1]:8080/foo/[1].mp3".toLenientURI()
+
+        assertEquals(URI("http://[::1]:8080/foo/%5B1%5D.mp3"), uri)
+        assertEquals("[::1]", uri.host)
+    }
+
+    @Test
+    fun `it derives the decoded filename from an encoded url`() {
+        val url = "http://www.example.com/foo/my episode.mp3".toLenientURI().toURL()
+
+        assertEquals("my episode.mp3", url.filename)
+    }
+
+    @Test
     fun `it closes the response when the target file cannot be resolved`() {
         var closed = false
         val inStream =
