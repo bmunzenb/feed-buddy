@@ -12,7 +12,7 @@ detekt {
 }
 
 group = "com.munzenberger"
-version = "2.6.0"
+version = "2.6.1"
 
 base {
     archivesName = "${rootProject.name}-${project.name}"
