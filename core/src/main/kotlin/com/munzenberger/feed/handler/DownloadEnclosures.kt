@@ -38,19 +38,20 @@ class DownloadEnclosures : ItemHandler {
         item.enclosures.forEach { enclosure ->
             eventConsumer.print("Resolving enclosure source... ")
 
-            URLClient().connect(enclosure.url.withQueryParameters(parameters).toURL()).run {
-                eventConsumer.println(resolvedUrl)
+            URLClient().connect(enclosure.url.withQueryParameters(parameters).toURL()).let { response ->
+                eventConsumer.println(response.resolvedUrl)
 
-                executeForResponse(this, item, eventConsumer)
+                executeForResponse(response, item, eventConsumer)
             }
         }
     }
 
-    private fun executeForResponse(
+    // closes the response when done, including when the download fails
+    internal fun executeForResponse(
         response: Response,
         item: Item,
         eventConsumer: Consumer<ItemProcessorEvent>,
-    ) {
+    ) = response.use {
         response.contentDisposition.value?.let {
             eventConsumer.println("Content-Disposition: $it")
         }

@@ -16,25 +16,29 @@ class XMLFeedSource(
 
     override val name: String = source.toExternalForm()
 
-    override fun read(): Feed {
-        val response = URLClient(userAgent ?: URLClientDefaults.userAgent).connect(source)
+    override fun read(): Feed =
+        URLClient(userAgent ?: URLClientDefaults.userAgent).connect(source).use { response ->
+            val reader = XMLFilterReader(response.inStream, response.encoding)
 
-        val reader = XMLFilterReader(response.inStream, response.encoding)
+            val eventReader = factory.createXMLEventReader(reader)
 
-        val eventReader = factory.createXMLEventReader(reader)
+            try {
+                // inspect the first element to determine the feed type
+                val firstElement = firstElement(eventReader)
 
-        // inspect the first element to determine the feed type
-        val firstElement = firstElement(eventReader)
+                val parser =
+                    when (val type = firstElement.name.localPart) {
+                        "rss" -> RssXMLFeedParser
+                        "feed" -> AtomXMLFeedParser
+                        else -> throw IllegalArgumentException("No parser available for feed type '$type'")
+                    }
 
-        val parser =
-            when (val type = firstElement.name.localPart) {
-                "rss" -> RssXMLFeedParser
-                "feed" -> AtomXMLFeedParser
-                else -> throw IllegalArgumentException("No parser available for feed type '$type'")
+                parser.parse(eventReader)
+            } finally {
+                // closing the event reader does not close the underlying stream; the response handles that
+                eventReader.close()
             }
-
-        return parser.parse(eventReader)
-    }
+        }
 
     private fun firstElement(eventReader: XMLEventReader): StartElement {
         while (eventReader.hasNext()) {
