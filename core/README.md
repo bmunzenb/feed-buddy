@@ -22,8 +22,8 @@ constructor:
 #### `ItemRegistryFactory`
 
 An instance of this interface creates `ItemRegistry` objects used to look up whether an item has been processed and mark
-an item as processed. The only provided implementation is `FileItemRegistryFactory` which writes processed item GUIDs to
-a file for each feed processed.
+an item as processed. The only provided implementation is `FileItemRegistryFactory` which writes processed item identifiers
+(the item's GUID, falling back to its link and then its title) to a file for each feed processed.
 
 #### `ConfigProvider`
 
@@ -98,8 +98,8 @@ object that can then be processed.
 #### `ItemRegistry`
 
 This interface defines the methods to look up whether a feed item has been processed, and mark feed items as processed.
-The default implementation is a `FileItemRegistry` that requires a path to a file to store the list of item GUIDs that
-have been processed.
+The default implementation is a `FileItemRegistry` that requires a path to a file to store the list of item identifiers
+that have been processed.
 
 #### `ItemFilter`
 
@@ -116,6 +116,7 @@ An `ItemHandler` is used to process eligible items.  Provided implementations:
 
 - `SendEmail` for sending an email with item content
 - `DownloadEnclosures` for downloading the contents of item enclosures
+- `Echo` for printing each item's GUID and title
 
 *Note that you can compose multiple handlers together using the plus operator.*
 
