@@ -45,7 +45,7 @@ class URLClient(
     private fun connect(
         url: URL,
         requestProperties: Map<String, String>,
-        locations: Set<String>,
+        locations: Set<URI>,
     ): Response {
         val connection =
             url.openConnection().apply {
@@ -64,34 +64,8 @@ class URLClient(
 
             // handle redirects
             if (responseCode in redirectCodes) {
-                val location = connection.getHeaderField("Location")
-                return when (val resolvedLocation: String? = LocationResolver(url).resolve(location)) {
-                    null -> {
-                        val message =
-                            "Redirect response $responseCode with no 'Location' in header: ${connection.headerFields}"
-                        connection.disconnect()
-                        throw IOException(message)
-                    }
-
-                    else -> {
-                        when {
-                            locations.contains(resolvedLocation) -> {
-                                connection.disconnect()
-                                throw IOException("Infinite redirect detected: $resolvedLocation -> $locations")
-                            }
-
-                            locations.size >= maxRedirects -> {
-                                connection.disconnect()
-                                throw IOException("Server redirected too many times: ${locations.size}")
-                            }
-
-                            else -> {
-                                connection.disconnect()
-                                connect(URI.create(resolvedLocation).toURL(), requestProperties, locations + resolvedLocation)
-                            }
-                        }
-                    }
-                }
+                val redirectLocation = redirectLocation(url, connection, locations)
+                return connect(redirectLocation.toURL(), requestProperties, locations + redirectLocation)
             }
         }
 
@@ -115,4 +89,37 @@ class URLClient(
             connection = connection,
         )
     }
+
+    /**
+     * Resolves the next location to request for a redirect response, always disconnecting [connection].
+     */
+    private fun redirectLocation(
+        url: URL,
+        connection: HttpURLConnection,
+        locations: Set<URI>,
+    ): URI =
+        try {
+            val location =
+                LocationResolver(url).resolve(connection.getHeaderField("Location"))
+                    ?: throw IOException(
+                        "Redirect response ${connection.responseCode} with no 'Location' in header: " +
+                            "${connection.headerFields}",
+                    )
+
+            when {
+                locations.contains(location) -> {
+                    throw IOException("Infinite redirect detected: $location -> $locations")
+                }
+
+                locations.size >= maxRedirects -> {
+                    throw IOException("Server redirected too many times: ${locations.size}")
+                }
+
+                else -> {
+                    location
+                }
+            }
+        } finally {
+            connection.disconnect()
+        }
 }
