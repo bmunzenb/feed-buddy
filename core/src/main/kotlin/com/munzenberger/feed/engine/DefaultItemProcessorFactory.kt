@@ -65,7 +65,8 @@ class DefaultItemProcessorFactory<T : ItemProcessor>(
                     property.setter.call(process, coercedValue)
                 } catch (e: Throwable) {
                     throw IllegalArgumentException(
-                        "[${config.type}] Could not set property \"$name\" to value \"$value\" of type ${value::class.simpleName}",
+                        """[${config.type}] Could not set property "$name" """ +
+                            """to value "$value" of type ${value::class.simpleName}""",
                         e,
                     )
                 }
