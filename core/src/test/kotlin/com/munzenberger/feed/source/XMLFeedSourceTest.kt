@@ -63,6 +63,40 @@ class XMLFeedSourceTest {
     }
 
     @Test
+    fun `it ignores namespaced and nested rss elements`() {
+        val url = javaClass.getResource("rss-namespaces.xml")!!
+        val feed = XMLFeedSource(url).read()
+
+        val expected =
+            Feed(
+                title = "Channel Title",
+                items =
+                    listOf(
+                        Item(
+                            title = "Item Title",
+                            content = "Item description",
+                            link = "http://www.example.com/post/1",
+                            guid = "guid-1",
+                            timestamp = "Sun, 06 Sep 2009 16:20:00 +0000",
+                            enclosures = emptyList(),
+                            categories = emptyList(),
+                        ),
+                        Item(
+                            title = "Grouped Item",
+                            content = "Encoded with another prefix",
+                            link = "http://www.example.com/post/2",
+                            guid = "guid-2",
+                            timestamp = "Mon, 07 Sep 2009 16:20:00 +0000",
+                            enclosures = listOf(Enclosure("http://www.example.com/file.mp3")),
+                            categories = emptyList(),
+                        ),
+                    ),
+            )
+
+        assertEquals(expected, feed)
+    }
+
+    @Test
     fun `it can parse atom xml`() {
         val url = javaClass.getResource("atom.xml")!!
         val source = XMLFeedSource(url)

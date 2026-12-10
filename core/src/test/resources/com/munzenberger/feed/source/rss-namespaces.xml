@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0"
+     xmlns:atom="http://www.w3.org/2005/Atom"
+     xmlns:media="http://search.yahoo.com/mrss/"
+     xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+     xmlns:c="http://purl.org/rss/1.0/modules/content/"
+     xmlns:content="http://example.com/not-the-content-module/">
+    <channel>
+        <title>Channel Title</title>
+        <atom:link href="http://www.example.com/feed.xml" rel="self" type="application/rss+xml" />
+        <itunes:title>iTunes Channel Title</itunes:title>
+        <image>
+            <url>http://www.example.com/image.png</url>
+            <title>Image Title</title>
+            <link>http://www.example.com/</link>
+        </image>
+        <textInput>
+            <title>Text Input Title</title>
+            <description>Search</description>
+            <name>q</name>
+            <link>http://www.example.com/search</link>
+        </textInput>
+
+        <item>
+            <title>Item Title</title>
+            <description>Item description</description>
+            <link>http://www.example.com/post/1</link>
+            <guid isPermaLink="false">guid-1</guid>
+            <pubDate>Sun, 06 Sep 2009 16:20:00 +0000</pubDate>
+            <media:title>Media Title</media:title>
+            <itunes:title>iTunes Title</itunes:title>
+            <media:description>Media description</media:description>
+            <atom:link href="http://www.example.com/post/1/alt" rel="alternate" />
+            <content:encoded>Not the content module</content:encoded>
+        </item>
+
+        <item>
+            <title>Grouped Item</title>
+            <link>http://www.example.com/post/2</link>
+            <guid isPermaLink="false">guid-2</guid>
+            <pubDate>Mon, 07 Sep 2009 16:20:00 +0000</pubDate>
+            <media:group>
+                <media:title>Group Title</media:title>
+                <media:content url="http://www.example.com/video.mp4">
+                    <media:description>Group description</media:description>
+                </media:content>
+            </media:group>
+            <enclosure url="http://www.example.com/file.mp3">ignored text</enclosure>
+            <c:encoded>Encoded with another prefix</c:encoded>
+        </item>
+    </channel>
+</rss>
