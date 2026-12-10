@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<atom:feed xmlns:atom="http://www.w3.org/2005/Atom">
+    <atom:title>Prefixed Feed</atom:title>
+    <atom:entry>
+        <atom:title>Prefixed Entry</atom:title>
+        <atom:link rel="alternate" href="http://example.org/prefixed"/>
+        <atom:link rel="enclosure" href="http://example.org/prefixed.mp3"/>
+        <atom:id>urn:uuid:prefixed</atom:id>
+        <atom:updated>2005-07-31T12:29:29Z</atom:updated>
+        <atom:summary>Prefixed summary</atom:summary>
+        <atom:category term="Prefixed Category"/>
+    </atom:entry>
+</atom:feed>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed>
+    <title>No Namespace Feed</title>
+    <entry>
+        <title>No Namespace Entry</title>
+        <link href="http://example.org/no-namespace"/>
+        <id>urn:uuid:no-namespace</id>
+        <summary>No namespace summary</summary>
+    </entry>
+</feed>

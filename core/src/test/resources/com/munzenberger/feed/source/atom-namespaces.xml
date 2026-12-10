@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:media="http://search.yahoo.com/mrss/"
+      xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+
+    <title>Feed Title</title>
+    <itunes:title>iTunes Feed Title</itunes:title>
+    <author>
+        <name>Jane Doe</name>
+    </author>
+    <generator uri="http://example.org/generator">Generator</generator>
+    <other xmlns="urn:example:other">
+        <title>Other Feed Title</title>
+    </other>
+
+    <entry>
+        <title>Entry Title</title>
+        <link href="http://example.org/entry/1"/>
+        <id>urn:uuid:entry-1</id>
+        <updated>2003-12-13T18:30:02Z</updated>
+        <content>Entry content</content>
+        <source>
+            <title>Source Title</title>
+            <link href="http://example.org/source"/>
+            <id>urn:uuid:source</id>
+            <updated>1999-01-01T00:00:00Z</updated>
+        </source>
+        <media:title>Media Title</media:title>
+        <media:group>
+            <media:title>Group Title</media:title>
+            <media:content url="http://example.org/video.mp4">
+                <media:description>Group description</media:description>
+            </media:content>
+        </media:group>
+        <other xmlns="urn:example:other">
+            <title>Other Title</title>
+            <id>other-id</id>
+        </other>
+        <author>
+            <name>John Doe</name>
+        </author>
+    </entry>
+
+    <entry>
+        <title type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml">A &amp; <b>B</b></div></title>
+        <link href="http://example.org/entry/2"/>
+        <id>urn:uuid:entry-2</id>
+        <updated>2004-01-01T00:00:00Z</updated>
+        <summary type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Summary</p></div></summary>
+    </entry>
+
+    <entry>
+        <title>XHTML content</title>
+        <id>urn:uuid:entry-3</id>
+        <content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Before</p><m:content xmlns:m="urn:example:other">nested</m:content><p>After</p></div></content>
+    </entry>
+</feed>
