@@ -59,7 +59,10 @@ internal object RssXMLFeedParser : XMLFeedParser {
     private const val CONTENT_NAMESPACE = "http://purl.org/rss/1.0/modules/content/"
     private const val ENCODED = "encoded"
 
-    override fun parse(eventReader: XMLEventReader): Feed {
+    override fun parse(
+        eventReader: XMLEventReader,
+        root: StartElement,
+    ): Feed {
         val channel = RssChannel()
 
         while (eventReader.hasNext()) {
@@ -138,20 +141,6 @@ internal object RssXMLFeedParser : XMLFeedParser {
      * RSS 2.0 core elements have no namespace.
      */
     private fun QName.isCore(localName: String) = namespaceURI.isNullOrEmpty() && localPart == localName
-
-    /**
-     * Consumes events up to and including the end element matching the start element just read.
-     */
-    private fun skipElement(eventReader: XMLEventReader) {
-        var depth = 1
-        while (eventReader.hasNext()) {
-            val event = eventReader.nextEvent()
-            when {
-                event.isStartElement -> depth++
-                event.isEndElement -> if (--depth == 0) return
-            }
-        }
-    }
 
     private fun parseEnclosure(
         enclosure: RssEnclosure,

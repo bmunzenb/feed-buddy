@@ -169,6 +169,126 @@ class XMLFeedSourceTest {
     }
 
     @Test
+    fun `it ignores nested and extension atom elements`() {
+        val url = javaClass.getResource("atom-namespaces.xml")!!
+        val feed = XMLFeedSource(url).read()
+
+        val expected =
+            Feed(
+                title = "Feed Title",
+                items =
+                    listOf(
+                        Item(
+                            title = "Entry Title",
+                            content = "Entry content",
+                            link = "http://example.org/entry/1",
+                            guid = "urn:uuid:entry-1",
+                            timestamp = "2003-12-13T18:30:02Z",
+                            enclosures = emptyList(),
+                            categories = emptyList(),
+                        ),
+                        Item(
+                            title = "A & B",
+                            content = """<div xmlns="http://www.w3.org/1999/xhtml"><p>Summary</p></div>""",
+                            link = "http://example.org/entry/2",
+                            guid = "urn:uuid:entry-2",
+                            timestamp = "2004-01-01T00:00:00Z",
+                            enclosures = emptyList(),
+                            categories = emptyList(),
+                        ),
+                        Item(
+                            title = "XHTML content",
+                            content =
+                                """<div xmlns="http://www.w3.org/1999/xhtml"><p>Before</p>""" +
+                                    """<m:content xmlns:m="urn:example:other">nested</m:content><p>After</p></div>""",
+                            link = "",
+                            guid = "urn:uuid:entry-3",
+                            timestamp = "",
+                            enclosures = emptyList(),
+                            categories = emptyList(),
+                        ),
+                    ),
+            )
+
+        assertEquals(expected, feed)
+    }
+
+    @Test
+    fun `it can parse atom xml with prefixed elements`() {
+        val url = javaClass.getResource("atom-prefixed.xml")!!
+        val feed = XMLFeedSource(url).read()
+
+        val expected =
+            Feed(
+                title = "Prefixed Feed",
+                items =
+                    listOf(
+                        Item(
+                            title = "Prefixed Entry",
+                            content = "Prefixed summary",
+                            link = "http://example.org/prefixed",
+                            guid = "urn:uuid:prefixed",
+                            timestamp = "2005-07-31T12:29:29Z",
+                            enclosures = listOf(Enclosure("http://example.org/prefixed.mp3")),
+                            categories = listOf("Prefixed Category"),
+                        ),
+                    ),
+            )
+
+        assertEquals(expected, feed)
+    }
+
+    @Test
+    fun `it can parse atom 0_3 xml`() {
+        val url = javaClass.getResource("atom-0.3.xml")!!
+        val feed = XMLFeedSource(url).read()
+
+        val expected =
+            Feed(
+                title = "Legacy Feed",
+                items =
+                    listOf(
+                        Item(
+                            title = "Legacy Entry",
+                            content = "<p>Legacy content</p>",
+                            link = "http://example.org/legacy",
+                            guid = "tag:example.org,2003:legacy",
+                            timestamp = "",
+                            enclosures = emptyList(),
+                            categories = emptyList(),
+                        ),
+                    ),
+            )
+
+        assertEquals(expected, feed)
+    }
+
+    @Test
+    fun `it can parse atom xml without a namespace`() {
+        val url = javaClass.getResource("atom-no-namespace.xml")!!
+        val feed = XMLFeedSource(url).read()
+
+        val expected =
+            Feed(
+                title = "No Namespace Feed",
+                items =
+                    listOf(
+                        Item(
+                            title = "No Namespace Entry",
+                            content = "No namespace summary",
+                            link = "http://example.org/no-namespace",
+                            guid = "urn:uuid:no-namespace",
+                            timestamp = "",
+                            enclosures = emptyList(),
+                            categories = emptyList(),
+                        ),
+                    ),
+            )
+
+        assertEquals(expected, feed)
+    }
+
+    @Test
     @Ignore("Used to test real feeds.")
     fun `parse real feed`() {
         val url = URI("http://example.com/feed.xml").toURL()

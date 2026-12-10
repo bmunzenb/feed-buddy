@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed version="0.3" xmlns="http://purl.org/atom/ns#">
+    <title>Legacy Feed</title>
+    <entry>
+        <title>Legacy Entry</title>
+        <link rel="alternate" type="text/html" href="http://example.org/legacy"/>
+        <id>tag:example.org,2003:legacy</id>
+        <content type="text/html" mode="escaped">&lt;p&gt;Legacy content&lt;/p&gt;</content>
+    </entry>
+</feed>

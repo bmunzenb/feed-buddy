@@ -33,7 +33,7 @@ class XMLFeedSource(
                         else -> throw IllegalArgumentException("No parser available for feed type '$type'")
                     }
 
-                parser.parse(eventReader)
+                parser.parse(eventReader, firstElement)
             } finally {
                 // closing the event reader does not close the underlying stream; the response handles that
                 eventReader.close()
