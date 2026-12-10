@@ -124,6 +124,17 @@ class XMLFeedSourceTest {
     }
 
     @Test
+    fun `it decodes atom html content only once`() {
+        val url = javaClass.getResource("atom-html-entities.xml")!!
+        val feed = XMLFeedSource(url).read()
+
+        // entities meant to be displayed as text in the HTML must survive parsing
+        val expected = "<p>Use &lt;code&gt; for A &amp; B</p>"
+
+        assertEquals(listOf(expected, expected), feed.items.map { it.content })
+    }
+
+    @Test
     @Ignore("Used to test real feeds.")
     fun `parse real feed`() {
         val url = URI("http://example.com/feed.xml").toURL()

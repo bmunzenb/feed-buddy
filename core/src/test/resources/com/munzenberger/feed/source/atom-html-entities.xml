@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<feed xmlns="http://www.w3.org/2005/Atom">
+
+    <title>HTML Entities Feed</title>
+
+    <entry>
+        <title>HTML entry with escaped entities</title>
+        <id>urn:uuid:3f0c2a8e-5b1d-4c6e-9a7f-2d8e4b6c1a90</id>
+        <content type="html">&lt;p&gt;Use &amp;lt;code&amp;gt; for A &amp;amp; B&lt;/p&gt;</content>
+    </entry>
+
+    <entry>
+        <title>HTML entry with CDATA and entities</title>
+        <id>urn:uuid:8b7e1d42-0c3a-4f59-b6d2-71a9e5c3f084</id>
+        <content type="html"><![CDATA[<p>Use &lt;code&gt; for A &amp; B</p>]]></content>
+    </entry>
+</feed>

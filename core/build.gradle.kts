@@ -7,7 +7,6 @@ plugins {
 dependencies {
     implementation(libs.kotlin.reflect)
     implementation(libs.commons.email)
-    implementation(libs.commons.text)
     implementation(libs.velocity)
     implementation(libs.okio)
     implementation(libs.jackson)
