@@ -11,38 +11,42 @@ Extract the distribution archive to a local directory on the device and execute 
 that is appropriate for your operating system, using the following arguments:
 
 ```
-Usage: feed-buddy [OPTIONS] FEEDS
+Usage: feed-buddy [<options>] <feeds>
 
 Options:
-  -r, --registry DIRECTORY     Path to processed items registry
-  -m, --mode [POLL|ONCE|NOOP]  Sets the operating mode
-  -t, --timeout INT            Sets the read timeout in seconds
-  -o, --output FILE            Path to output file
+  -r, --registry=<path>        Path to processed items registry
+  -m, --mode=(POLL|ONCE|NOOP)  Sets the operating mode
+  -t, --timeout=<int>          Sets the read timeout in seconds
+  -o, --output=<path>          Path to output file
   -h, --help                   Show this message and exit
 
 Arguments:
-  FEEDS  Path to feeds configuration file
+  <feeds>  Path to feeds configuration file
 ```
 
-You must specify a `FEEDS` argument as a path to a readable configuration file in XML, JSON, or YAML format.
+You must specify a `<feeds>` argument as a path to a readable configuration file in XML, JSON, or YAML format.
+
+The read timeout used when connecting to feeds and downloading enclosures defaults to `30` seconds.  If an output file
+is specified with `--output`, all console output is also appended to that file (it is created if it does not exist).
 
 Feed Buddy runs in one of three operating modes:
 
 | Mode | Description                                                                                                                                                                                                          |
 |------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| POLL | Feed Buddy will poll the configured feeds and execute all item handlers on a schedule, marking the items as processed.  The application will run until the user force quits it.  This is the default operating mode. |
+| POLL | Feed Buddy will poll the configured feeds and execute all item handlers on a schedule, marking the items as processed.  The application will run until the user force quits it, and automatically reloads the configuration file when it changes.  This is the default operating mode. |
 | ONCE | Feed Buddy will read the configured feeds and execute all item handlers once, marking the items as processed, and then exit.                                                                                         |
 | NOOP | Feed Buddy will read the configured feeds and mark the items as processed without executing any of the handlers, and then exit.                                                                                      |
 
 By default, the registry of processed items is stored in the current working directory.  If you want to store the
 registry to a different location, specify its path using the `--registry` option.  The registry is stored as one file
-per feed.
+per feed.  An item is identified in the registry by its GUID, or by its link if it has no GUID, or by its title if it
+has neither.
 
 ### Feeds Configuration
 
 Feed Buddy is configured by passing a path to a configuration file as an argument to the startup script.  XML, YAML, and
-JSON are supported, and Feed Buddy will detect the type of file from its extension, otherwise will assume the format is
-XML.
+JSON are supported, and Feed Buddy will detect the type of file from its extension (`.json`, `.yaml` or `.yml`),
+otherwise will assume the format is XML.
 
 The sophistication of the Feed Buddy configuration system can lead to long and/or complex configuration files.  Though
 complete documentation is provided below, some [sample configurations](../sample-config/) are available in this repo for
@@ -99,7 +103,7 @@ A `feed` block is used to define a feed source, using the following properties:
 | `period`      | Number |    No    | The time in minutes between reads of the feed. If not specified, uses the globally defined period, which has a default value of `180` for 3 hours.  |
 | `delay`       | Number |    No    | The time in minutes to wait before the first read of the feed. If not specified, uses the globally defined delay, which has a default value of `0`. |
 | `userAgent`   | String |    No    | The value to use in the "User-Agent" HTTP request header when reading the feed.                                                                     |
-| `registryKey` | String |    No    | Key for accessing the processed items registry for this feed.  If not specified, defaults to the value of `url`.                                    |
+| `registryKey` | String |    No    | Filename of the processed items registry for this feed.  If not specified, a filename is derived from the host and path of `url`.                   |
 | `handlers`    |  List  |    No    | Defines the handlers to execute for each item in the feed.                                                                                          |
 | `filters`     |  List  |    No    | Defines the filters to apply to items in the feed. An item is only processed if matches the criteria for all specified filters.                     |
 
@@ -238,7 +242,7 @@ Use this handler to download enclosures present in a feed's item. Set the handle
 
 | Name              |        Type         | Required | Description                                                                                          |
 |-------------------|:-------------------:|:--------:|------------------------------------------------------------------------------------------------------|
-| `targetDirectory` |    String           |   Yes    | The target path to write downloaded files to.                                                        |
+| `targetDirectory` |    String           |    No    | The target path to write downloaded files to. Defaults to the current working directory.             |
 | `parameters`      | Map<String, String> |    No    | Additional name-value pairs appended as URL query string parameters when downloading each enclosure. |
 
 The following example configurations in XML, JSON, and YAML are all equivalent:
@@ -277,6 +281,15 @@ The following example configurations in XML, JSON, and YAML are all equivalent:
       token: "abc123"
 ```
 
+Each file is named using the filename from the `Content-Disposition` response header if present, otherwise from the
+enclosure URL.  If a file with that name already exists, a timestamp is inserted into the new file's name.  Enclosures
+are downloaded to temporary files and only moved into place once all of an item's enclosures have downloaded
+successfully, so a failed item leaves no partial files behind.
+
+##### Echo
+Use this handler to print each item's GUID and title to the console, which is useful for testing a configuration.  Set
+the handler's `type` property to `com.munzenberger.feed.handler.Echo`.  This handler has no properties.
+
 #### Supported Filters
 
 ##### Regular Expression Evaluator
@@ -288,7 +301,10 @@ to `com.munzenberger.feed.filter.RegexItemFilter` and configure with the followi
 |------------|:------:|:--------:|----------------------------------------------------------------------------------------------------------------------------|
 | `title`    | String |    No    | If specified, matches with the item's title value.                                                                         |
 | `content`  | String |    No    | If specified, matches with the item's content value.                                                                       |
-| `category` | String |    No    | If specified, matches with any of the item's categories. For Atom feeds, this matches against the category term attribute. | 
+| `category` | String |    No    | If specified, matches with any of the item's categories. For Atom feeds, this matches against the category term attribute. |
+
+Note that each regular expression must match the entire value, not just part of it.  For example, use `.*Matrix.*` to
+match any content that contains the word "Matrix".
 
 The following example configurations in XML, JSON, and YAML are all equivalent:
 
@@ -297,7 +313,7 @@ The following example configurations in XML, JSON, and YAML are all equivalent:
   <properties>
     <content>.*Matrix.*</content>
   </properties>
-</handler>
+</filter>
 ```
 
 ```json
@@ -326,6 +342,9 @@ package com.example.feed
 import com.munzenberger.feed.FeedContext
 import com.munzenberger.feed.Item
 import com.munzenberger.feed.ItemProcessorEvent
+import com.munzenberger.feed.filter.ItemFilter
+import com.munzenberger.feed.handler.ItemHandler
+import java.util.function.Consumer
 
 class MyFilter : ItemFilter {
     var customProperty: String = "default" // will be set using the property in the config
@@ -343,7 +362,7 @@ class MyFilter : ItemFilter {
         // use it as a logger.
 
         return true
-  }
+    }
 }
 
 class MyHandler : ItemHandler {
