@@ -110,10 +110,11 @@ class LoggingEventConsumer(
                         }
 
                         else -> {
+                            val succeeded = processed - errors
                             logger.formatln(
                                 "%,d %s processed successfully, %,d %s in %s.",
-                                processed - errors,
-                                "item".pluralize(processed),
+                                succeeded,
+                                "item".pluralize(succeeded),
                                 errors,
                                 "failure".pluralize(errors),
                                 elapsed.formatAsTime(),
