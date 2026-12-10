@@ -28,9 +28,10 @@ abstract class BaseFeedOperator(
         filterFactory.reset()
         handlerFactory.reset()
 
-        // global filters & handlers
-        config.filters.map(filterFactory::getInstance)
-        config.handlers.map(handlerFactory::getInstance)
+        // global filters & handlers: instantiated only for the side effect of registering
+        // named instances, so feeds can refer to them by `ref`
+        config.filters.forEach(filterFactory::getInstance)
+        config.handlers.forEach(handlerFactory::getInstance)
 
         val processorFactory =
             FeedProcessorFactory(
