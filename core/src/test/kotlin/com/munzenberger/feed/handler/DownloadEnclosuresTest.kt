@@ -1,9 +1,15 @@
 package com.munzenberger.feed.handler
 
+import com.munzenberger.feed.Item
+import com.munzenberger.feed.client.ContentDisposition
+import com.munzenberger.feed.client.ContentType
+import com.munzenberger.feed.client.Response
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.net.URI
 import java.nio.file.Files
@@ -101,5 +107,45 @@ class DownloadEnclosuresTest {
         val uri = "http://www.example.com/foo/bar/file.ext".withQueryParameters(mapOf("a key" to "a&value"))
 
         assertEquals(URI("http://www.example.com/foo/bar/file.ext?a+key=a%26value"), uri)
+    }
+
+    @Test
+    fun `it closes the response when the target file cannot be resolved`() {
+        var closed = false
+        val inStream =
+            object : ByteArrayInputStream(ByteArray(0)) {
+                override fun close() {
+                    closed = true
+                }
+            }
+
+        // a URL ending in '/' yields an empty filename, which resolves to the target directory itself
+        val url = URI("http://www.example.com/foo/").toURL()
+
+        val response =
+            Response(
+                resolvedUrl = url,
+                contentType = ContentType(null),
+                contentDisposition = ContentDisposition(null),
+                inStream = inStream,
+                connection = url.openConnection(),
+            )
+
+        val item =
+            Item(
+                title = "title",
+                content = "content",
+                link = "link",
+                guid = "guid",
+                timestamp = "",
+                enclosures = emptyList(),
+                categories = emptyList(),
+            )
+
+        assertThrows(IOException::class.java) {
+            DownloadEnclosures().executeForResponse(response, item) {}
+        }
+
+        assertTrue(closed)
     }
 }
