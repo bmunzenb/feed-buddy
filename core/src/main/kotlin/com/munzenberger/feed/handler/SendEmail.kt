@@ -95,8 +95,9 @@ internal fun Item.toHtmlMessage(
     val mailItem = MailItem(context, this)
     val context = VelocityContext().apply { put("item", mailItem) }
     val writer = StringWriter()
-    val reader = InputStreamReader(template.openStream())
-    Velocity.evaluate(context, writer, template.filename, reader)
+    InputStreamReader(template.openStream()).use { reader ->
+        Velocity.evaluate(context, writer, template.filename, reader)
+    }
     return writer.toString()
 }
 

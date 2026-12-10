@@ -38,10 +38,10 @@ class DownloadEnclosures : ItemHandler {
         item.enclosures.forEach { enclosure ->
             eventConsumer.print("Resolving enclosure source... ")
 
-            URLClient().connect(enclosure.url.withQueryParameters(parameters).toURL()).run {
-                eventConsumer.println(resolvedUrl)
+            URLClient().connect(enclosure.url.withQueryParameters(parameters).toURL()).use { response ->
+                eventConsumer.println(response.resolvedUrl)
 
-                executeForResponse(this, item, eventConsumer)
+                executeForResponse(response, item, eventConsumer)
             }
         }
     }

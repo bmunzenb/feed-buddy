@@ -1,16 +1,29 @@
 package com.munzenberger.feed.client
 
+import java.io.Closeable
 import java.io.InputStream
+import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLConnection
 import java.net.URLDecoder
 
-data class Response(
+class Response(
     val resolvedUrl: URL,
     val contentType: ContentType,
     val contentDisposition: ContentDisposition,
     val inStream: InputStream,
-) {
+    private val connection: URLConnection,
+) : Closeable {
     val encoding by lazy { contentType.charset }
+
+    // closes the response stream and releases the underlying connection
+    override fun close() {
+        try {
+            inStream.close()
+        } finally {
+            (connection as? HttpURLConnection)?.disconnect()
+        }
+    }
 }
 
 data class ContentDisposition(

@@ -67,16 +67,21 @@ class URLClient(
                 val location = connection.getHeaderField("Location")
                 return when (val resolvedLocation: String? = LocationResolver(url).resolve(location)) {
                     null -> {
-                        throw IOException("Redirect response $responseCode with no 'Location' in header: ${connection.headerFields}")
+                        val message =
+                            "Redirect response $responseCode with no 'Location' in header: ${connection.headerFields}"
+                        connection.disconnect()
+                        throw IOException(message)
                     }
 
                     else -> {
                         when {
                             locations.contains(resolvedLocation) -> {
+                                connection.disconnect()
                                 throw IOException("Infinite redirect detected: $resolvedLocation -> $locations")
                             }
 
                             locations.size >= maxRedirects -> {
+                                connection.disconnect()
                                 throw IOException("Server redirected too many times: ${locations.size}")
                             }
 
@@ -90,18 +95,24 @@ class URLClient(
             }
         }
 
-        var inStream = connection.getInputStream()
+        val rawStream = connection.getInputStream()
 
         // handle gzip encoded responses
-        if (connection.contentEncoding.equals("gzip", true)) {
-            inStream = GZIPInputStream(inStream)
-        }
+        val inStream =
+            try {
+                if (connection.contentEncoding.equals("gzip", true)) GZIPInputStream(rawStream) else rawStream
+            } catch (e: IOException) {
+                rawStream.close()
+                (connection as? HttpURLConnection)?.disconnect()
+                throw e
+            }
 
         return Response(
             resolvedUrl = url,
             contentType = ContentType(connection.contentType),
             contentDisposition = ContentDisposition(connection.getHeaderField("Content-Disposition")),
             inStream = inStream,
+            connection = connection,
         )
     }
 }
