@@ -10,7 +10,7 @@ clikt = "5.2.1"
 slf4j = "2.0.20"
 junit = "4.13.2"
 mockk = "1.14.13"
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 
 [libraries]
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
