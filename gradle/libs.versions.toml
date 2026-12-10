@@ -3,7 +3,6 @@ kotlin = "2.5.0"
 okio = "3.18.2"
 jackson = "3.3.0"
 woodstox = "7.3.0"
-commons-text = "1.15.0"
 commons-email = "1.6.0"
 velocity = "2.5"
 clikt = "5.2.1"
@@ -15,7 +14,6 @@ detekt = "2.0.0-alpha.7"
 [libraries]
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
-commons-text = { module = "org.apache.commons:commons-text", version.ref = "commons-text" }
 commons-email = { module = "org.apache.commons:commons-email", version.ref = "commons-email" }
 velocity = { module = "org.apache.velocity:velocity-engine-core", version.ref = "velocity" }
 jackson = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson" }
