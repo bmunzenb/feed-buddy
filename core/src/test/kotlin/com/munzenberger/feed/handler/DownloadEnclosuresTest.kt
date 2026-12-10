@@ -5,16 +5,24 @@ import com.munzenberger.feed.client.ContentDisposition
 import com.munzenberger.feed.client.ContentType
 import com.munzenberger.feed.client.Response
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayInputStream
 import java.io.IOException
+import java.io.InputStream
 import java.net.URI
 import java.nio.file.Files
+import java.time.Instant
 
 class DownloadEnclosuresTest {
+    @get:Rule
+    val tempFolder = TemporaryFolder()
+
     @Test
     fun `it extracts a file for a simple source URL`() {
         val filename = URI("http://www.example.com/foo/bar/file.ext").toURL().filename
@@ -38,15 +46,11 @@ class DownloadEnclosuresTest {
 
     @Test
     fun `it maps to a unique local file for a duplicate file name`() {
-        val handler = DownloadEnclosures()
+        val handler = DownloadEnclosures().apply { targetDirectory = tempFolder.root.path }
         val filename = "duplicate.ext"
 
         val localFile = handler.targetFileFor(filename)
-
-        if (Files.notExists(localFile)) {
-            Files.createFile(localFile)
-            localFile.toFile().deleteOnExit()
-        }
+        Files.createFile(localFile)
 
         val dupFile = handler.targetFileFor(filename)
 
@@ -143,9 +147,141 @@ class DownloadEnclosuresTest {
             )
 
         assertThrows(IOException::class.java) {
-            DownloadEnclosures().executeForResponse(response, item) {}
+            DownloadEnclosures().downloadResponse(response, item) {}
         }
 
         assertTrue(closed)
+    }
+
+    @Test
+    fun `it moves a successful download to the target file`() {
+        val handler = DownloadEnclosures().apply { targetDirectory = tempFolder.root.path }
+        val timestamp = Instant.parse("2020-01-02T03:04:05Z")
+
+        handler.executeForResponses(
+            listOf { response("file.ext", ByteArrayInputStream("hello".toByteArray())) },
+            item(timestamp.toString()),
+        ) {}
+
+        val target = tempFolder.root.toPath().resolve("file.ext")
+        assertEquals(listOf("file.ext"), directoryContents())
+        assertEquals("hello", Files.readString(target))
+        assertEquals(timestamp.toEpochMilli(), Files.getLastModifiedTime(target).toMillis())
+    }
+
+    @Test
+    fun `it leaves no files behind when a download fails`() {
+        val handler = DownloadEnclosures().apply { targetDirectory = tempFolder.root.path }
+        val inStream = FailingInputStream()
+
+        assertThrows(IOException::class.java) {
+            handler.executeForResponses(listOf { response("file.ext", inStream) }, item()) {}
+        }
+
+        assertEquals(emptyList<String>(), directoryContents())
+        assertTrue(inStream.closed)
+    }
+
+    @Test
+    fun `it saves to the original filename when retried after a failure`() {
+        val handler = DownloadEnclosures().apply { targetDirectory = tempFolder.root.path }
+
+        assertThrows(IOException::class.java) {
+            handler.executeForResponses(listOf { response("file.ext", FailingInputStream()) }, item()) {}
+        }
+
+        handler.executeForResponses(
+            listOf { response("file.ext", ByteArrayInputStream("hello".toByteArray())) },
+            item(),
+        ) {}
+
+        assertEquals(listOf("file.ext"), directoryContents())
+    }
+
+    @Test
+    fun `it saves no enclosures when a later enclosure fails`() {
+        val handler = DownloadEnclosures().apply { targetDirectory = tempFolder.root.path }
+        var thirdRequested = false
+
+        assertThrows(IOException::class.java) {
+            handler.executeForResponses(
+                listOf(
+                    { response("first.ext", ByteArrayInputStream("first".toByteArray())) },
+                    { response("second.ext", FailingInputStream()) },
+                    {
+                        thirdRequested = true
+                        response("third.ext", ByteArrayInputStream("third".toByteArray()))
+                    },
+                ),
+                item(),
+            ) {}
+        }
+
+        assertEquals(emptyList<String>(), directoryContents())
+        assertFalse(thirdRequested)
+    }
+
+    @Test
+    fun `it saves enclosures with the same filename to unique files`() {
+        val handler = DownloadEnclosures().apply { targetDirectory = tempFolder.root.path }
+
+        handler.executeForResponses(
+            listOf(
+                { response("file.ext", ByteArrayInputStream("first".toByteArray())) },
+                { response("file.ext", ByteArrayInputStream("second".toByteArray())) },
+            ),
+            item(),
+        ) {}
+
+        val files = directoryContents()
+        assertEquals(2, files.size)
+        assertEquals("first", Files.readString(tempFolder.root.toPath().resolve("file.ext")))
+        assertEquals(
+            "second",
+            Files.readString(tempFolder.root.toPath().resolve(files.single { it != "file.ext" })),
+        )
+    }
+
+    private fun directoryContents(): List<String> =
+        Files.list(tempFolder.root.toPath()).use { files ->
+            files.map { it.fileName.toString() }.sorted().toList()
+        }
+
+    private fun response(
+        filename: String,
+        inStream: InputStream,
+    ): Response {
+        val url = URI("http://www.example.com/$filename").toURL()
+
+        return Response(
+            resolvedUrl = url,
+            contentType = ContentType(null),
+            contentDisposition = ContentDisposition(null),
+            inStream = inStream,
+            connection = url.openConnection(),
+        )
+    }
+
+    private fun item(timestamp: String = "") =
+        Item(
+            title = "title",
+            content = "content",
+            link = "link",
+            guid = "guid",
+            timestamp = timestamp,
+            enclosures = emptyList(),
+            categories = emptyList(),
+        )
+
+    // returns some bytes, then fails as a dropped connection would
+    private class FailingInputStream : InputStream() {
+        private var remaining = 1024
+        var closed = false
+
+        override fun read(): Int = if (remaining-- > 0) 'x'.code else throw IOException("Connection reset")
+
+        override fun close() {
+            closed = true
+        }
     }
 }
