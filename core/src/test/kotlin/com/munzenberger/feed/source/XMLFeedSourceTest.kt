@@ -22,8 +22,8 @@ class XMLFeedSourceTest {
                 items =
                     listOf(
                         Item(
-                            title = "Example entry",
-                            content = "Here is some text containing an interesting description.",
+                            title = "Example entry 🚀",
+                            content = "Here is some text containing an interesting description 😀.",
                             link = "http://www.example.com/blog/post/1",
                             guid = "7bd204c6-1655-4c27-aeee-53f933c5395f",
                             timestamp = "Sun, 06 Sep 2009 16:20:00 +0000",
